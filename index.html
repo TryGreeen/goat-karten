@@ -116,7 +116,7 @@ const MAIN_MIN=40,MAIN_MAX=60,EXTRA_MAX=15;
 
 // Sprache
 const TX={
-de:{duel:'Duell',notIn:(n,f)=>n+' gibt es im '+f+'-Format nicht.',forbD:n=>n+' ist verboten.',tooBig:k=>'Main Deck: '+k+' Karten, höchstens 60.',xBig:k=>'Extra Deck: '+k+' Karten, höchstens 15.',notLegal:'⚠ nicht legal',isLegal:'✓ legal',
+de:{duel:'Duell',whichDeck:n=>'„'+n+'“ in welches Deck?',notIn:(n,f)=>n+' gibt es im '+f+'-Format nicht.',forbD:n=>n+' ist verboten.',tooBig:k=>'Main Deck: '+k+' Karten, höchstens 60.',xBig:k=>'Extra Deck: '+k+' Karten, höchstens 15.',notLegal:'⚠ nicht legal',isLegal:'✓ legal',
  hand:'🎴 Testhand',newHand:'Neue Hand',draw:'+1 ziehen',odds:'Chance auf mind. 1 Exemplar auf der Starthand',first:'5 Karten',second:'6 Karten',needCards:'Für die Testhand braucht das Main Deck mindestens 6 Karten.',
  exp:'📤 YDK exportieren',imp:'📥 YDK importieren',impFile:'YDK-Datei wählen',impPaste:'… oder YDK-Text hier einfügen',impGo:'Importieren',impDone:(k,u)=>k+' Karten importiert'+(u?', '+u+' unbekannt':''),impNone:'Keine Karten gefunden',expDone:n=>'Gespeichert in Downloads: '+n,
  statT:'Statistik',attr:'Attribute',lvl:'Stufen',types:'Typen',tuners:'Empfänger',fus:'Fusion',syn:'Synchro',
@@ -136,7 +136,7 @@ cards:'Karten',decks:'Decks',search:'Karte suchen…',allTypes:'Alle Typen',allC
   chaosFor:(a,n)=>AN(a)+'-Monster für '+n,burn:n=>'macht Schaden wie '+n,flip:n=>'Flip-Effekt wie '+n,same:n=>'gleicher Typ wie '+n,
   used:p=>'in '+p+' % aller Top-Turnierdecks',filler:'füllt das Deck auf',metaX:lv=>'Metamorphose-Ziel für Stufe '+lv,syn:'Synchro – das Deck hat einen Empfänger',fus:s=>'Fusion aus '+s,
   warnType:(t,k)=>'⚠ braucht mehr '+t+'-Monster (nur '+k+')',warnChaos:'⚠ braucht je 4 LICHT- und FINSTERNIS-Monster',warnAttr:(a,k)=>'⚠ braucht mehr '+AN(a)+'-Monster (nur '+k+')'}},
-en:{duel:'Duel',notIn:(n,f)=>n+' is not in the '+f+' card pool.',forbD:n=>n+' is forbidden.',tooBig:k=>'Main Deck: '+k+' cards, 60 at most.',xBig:k=>'Extra Deck: '+k+' cards, 15 at most.',notLegal:'⚠ not legal',isLegal:'✓ legal',
+en:{duel:'Duel',whichDeck:n=>'Add "'+n+'" to which deck?',notIn:(n,f)=>n+' is not in the '+f+' card pool.',forbD:n=>n+' is forbidden.',tooBig:k=>'Main Deck: '+k+' cards, 60 at most.',xBig:k=>'Extra Deck: '+k+' cards, 15 at most.',notLegal:'⚠ not legal',isLegal:'✓ legal',
  hand:'🎴 Test hand',newHand:'New hand',draw:'+1 draw',odds:'Chance to open at least 1 copy',first:'5 cards',second:'6 cards',needCards:'The Main Deck needs at least 6 cards for a test hand.',
  exp:'📤 Export YDK',imp:'📥 Import YDK',impFile:'Choose YDK file',impPaste:'… or paste YDK text here',impGo:'Import',impDone:(k,u)=>k+' cards imported'+(u?', '+u+' unknown':''),impNone:'No cards found',expDone:n=>'Saved to Downloads: '+n,
  statT:'Statistics',attr:'Attributes',lvl:'Levels',types:'Types',tuners:'Tuners',fus:'Fusion',syn:'Synchro',
@@ -193,12 +193,12 @@ function change(c,delta){
 const cls=s=>s==='1x'?'x1':s==='2x'?'x2':s;
 const tiles=C.map(c=>{const f=document.createElement('figure');f.tabIndex=0;
   f.innerHTML=`<div class="pic"><img loading="lazy" src="img/${c.id}.jpg" alt=""><span class="b"></span><span class="n"></span><button class="add">+</button></div><figcaption></figcaption>`;
-  f.querySelector('.add').onclick=e=>{e.stopPropagation();pick?togglePick(c):change(c,1)};
+  f.querySelector('.add').onclick=e=>{e.stopPropagation();pick?togglePick(c):addTo(c)};
   f.onclick=f.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;openCard(c)};
   grid.append(f);return f});
 function paint(c){const t=tiles[c.i],a=t.querySelector('.add');
   if(pick){const s=pick.has(c.i);t.querySelector('.n').textContent=s?T('start'):'';a.textContent=s?'✓':'+';a.disabled=!s&&(pick.size>=5||lim(c)===0);t.classList.toggle('sel',s)}
-  else{const n=have(c);t.querySelector('.n').textContent=n?n+'×':'';a.textContent='+';a.disabled=n>=lim(c);t.classList.remove('sel')}
+  else{const n=have(c);t.querySelector('.n').textContent=n?n+'×':'';a.textContent='+';a.disabled=lim(c)===0||(fdecks().length<2&&n>=lim(c));t.classList.remove('sel')}
   if(d.open&&cur===c)dlg()}
 // Suche findet deutsche und englische Namen
 function filter(){const s=q.value.toLowerCase().trim();let n=0;let all=0;C.forEach((c,i)=>{if(c.b===undefined){tiles[i].hidden=true;return}all++;const ok=(!s||c.n.toLowerCase().includes(s)||c.nd.toLowerCase().includes(s)||X(c).toLowerCase().includes(s))&&(!g.value||c.g===g.value)&&
@@ -481,6 +481,13 @@ function renderDuel(){const E=$('duel');E.textContent='';const sv=()=>localStora
   const tools=el('div',{className:'actions'},el('button',{className:'ghost',disabled:!DU.log.length,onclick:()=>{const [p,o]=DU.log.shift();DU.lp[p]=o;sv();renderDuel()}},T('undo')),
     el('button',{className:'ghost',onclick:()=>toast(Math.random()<.5?T('heads'):T('tails'))},T('coin')),el('button',{className:'ghost',onclick:()=>toast(T('rolled')(1+Math.floor(Math.random()*6)))},T('dice')),rs);
   E.append(box,inp,quick,tools,el('h3',{},'Log'),DU.log.length?el('ul',{className:'log'},...DU.log.map(([p,o,n])=>el('li',{},names[p]+': '+o+' → '+n+' ('+(n>o?'+':'')+(n-o)+')'))):el('p',{className:'empty'},T('noLog')))}
+
+// Plus in der Kartenansicht: bei mehreren Decks im Format fragen, in welches die Karte soll (das wird dann aktiv)
+const fdecks=()=>S.decks.filter(y=>fmtOf(y)===FMT);
+function addTo(c){const ds=fdecks();if(ds.length<2)return change(c,1);
+  modal(el('h2',{},T('whichDeck')(N(c))),el('ul',{className:'dl'},...ds.map(y=>el('li',{},el('button',{className:y.id===S.active?'cur':'',
+    onclick:()=>{M.close();if(S.active!==y.id){S.active=y.id;save();C.forEach(paint);header()}change(c,1)}},
+    el('span',{},y.name),el('small',{},(y.cards[c.id]||0)+'× · '+T('mainExtra')(sum(y,false),sum(y,true))))))))}
 
 setFmt(FMT);lang();show('cards');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
