@@ -31,7 +31,6 @@ figcaption{font-size:12px;margin-top:4px;color:var(--mut);overflow:hidden;text-o
 .n{position:absolute;top:4px;left:4px;font-size:12px;font-weight:700;padding:2px 7px;border-radius:4px;background:var(--good);color:#000}
 .n:empty{display:none}
 .add{position:absolute;right:6px;bottom:6px;width:38px;height:38px;border-radius:50%;padding:0;font-size:24px;line-height:38px;font-weight:700;box-shadow:0 2px 8px #000b}
-body:not(.has-deck):not(.picking) .add{display:none}
 figure.sel .pic img{outline:3px solid var(--ac);outline-offset:-3px}
 #pickbar{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--card);border-top:1px solid var(--line)}
 #pickbar span{flex:1;font-size:14px;min-width:0}body.picking{padding-bottom:64px}
@@ -118,7 +117,7 @@ const MAIN_MIN=40,MAIN_MAX=60,EXTRA_MAX=15,SIDE_MAX=15;
 
 // Sprache
 const TX={
-de:{duel:'Duell',offQ:'Alles offline nutzen?',offTxt:'Lädt alle Kartenbilder (ca. 300 MB) einmal herunter. Danach läuft die App komplett ohne Internet. Am besten im WLAN.',offYes:'⬇ Alle Bilder offline speichern',offN:(a,b)=>'⬇ '+a+' / '+b+' Bilder gespeichert …',offDone:'✓ Alle Bilder offline gespeichert',offFail:n=>n+' Bilder fehlen noch – später erneut tippen',activeQ:'Aktives Deck wählen',nowActive:n=>'Aktiv: '+n,editDeck:'✎ Aktives Deck bearbeiten',S:{name:'Sortierung: Name A–Z',nameZ:'Name Z–A',kind:'Kartenart',lvlD:'Stufe hoch → niedrig',lvlA:'Stufe niedrig → hoch',attr:'Attribut',race:'Monstertyp',use:'Meistgespielt'},wherePart:(n,d)=>'„'+n+'“ in „'+d+'“ – wohin?',pMain:'Main Deck',pExtra:'Extra Deck',pSide:'Side Deck',xOnly:'passt nicht',sFull:k=>'Side Deck ist voll ('+k+')',sBig:k=>'Side Deck: '+k+' Karten, höchstens 15.',whichDeck:n=>'„'+n+'“ in welches Deck?',notIn:(n,f)=>n+' gibt es im '+f+'-Format nicht.',forbD:n=>n+' ist verboten.',tooBig:k=>'Main Deck: '+k+' Karten, höchstens 60.',xBig:k=>'Extra Deck: '+k+' Karten, höchstens 15.',notLegal:'⚠ nicht legal',isLegal:'✓ legal',
+de:{duel:'Duell',noDeckChip:'Deck: keins – antippen',noDeckFmt:f=>'Noch kein '+f+'-Deck.',autoDeck:n=>'Neues Deck „'+n+'“ angelegt',offQ:'Alles offline nutzen?',offTxt:'Lädt alle Kartenbilder (ca. 300 MB) einmal herunter. Danach läuft die App komplett ohne Internet. Am besten im WLAN.',offYes:'⬇ Alle Bilder offline speichern',offN:(a,b)=>'⬇ '+a+' / '+b+' Bilder gespeichert …',offDone:'✓ Alle Bilder offline gespeichert',offFail:n=>n+' Bilder fehlen noch – später erneut tippen',activeQ:'Aktives Deck wählen',nowActive:n=>'Aktiv: '+n,editDeck:'✎ Aktives Deck bearbeiten',S:{name:'Sortierung: Name A–Z',nameZ:'Name Z–A',kind:'Kartenart',lvlD:'Stufe hoch → niedrig',lvlA:'Stufe niedrig → hoch',attr:'Attribut',race:'Monstertyp',use:'Meistgespielt'},wherePart:(n,d)=>'„'+n+'“ in „'+d+'“ – wohin?',pMain:'Main Deck',pExtra:'Extra Deck',pSide:'Side Deck',xOnly:'passt nicht',sFull:k=>'Side Deck ist voll ('+k+')',sBig:k=>'Side Deck: '+k+' Karten, höchstens 15.',whichDeck:n=>'„'+n+'“ in welches Deck?',notIn:(n,f)=>n+' gibt es im '+f+'-Format nicht.',forbD:n=>n+' ist verboten.',tooBig:k=>'Main Deck: '+k+' Karten, höchstens 60.',xBig:k=>'Extra Deck: '+k+' Karten, höchstens 15.',notLegal:'⚠ nicht legal',isLegal:'✓ legal',
  hand:'🎴 Testhand',newHand:'Neue Hand',draw:'+1 ziehen',odds:'Chance auf mind. 1 Exemplar auf der Starthand',first:'5 Karten',second:'6 Karten',needCards:'Für die Testhand braucht das Main Deck mindestens 6 Karten.',
  exp:'📤 YDK exportieren',imp:'📥 YDK importieren',impFile:'YDK-Datei wählen',impPaste:'… oder YDK-Text hier einfügen',impGo:'Importieren',impDone:(k,u)=>k+' Karten importiert'+(u?', '+u+' unbekannt':''),impNone:'Keine Karten gefunden',expDone:n=>'Gespeichert in Downloads: '+n,
  statT:'Statistik',attr:'Attribute',lvl:'Stufen',types:'Typen',tuners:'Empfänger',fus:'Fusion',syn:'Synchro',
@@ -138,7 +137,7 @@ cards:'Karten',decks:'Decks',search:'Karte suchen…',allTypes:'Alle Typen',allC
   chaosFor:(a,n)=>AN(a)+'-Monster für '+n,burn:n=>'macht Schaden wie '+n,flip:n=>'Flip-Effekt wie '+n,same:n=>'gleicher Typ wie '+n,
   used:p=>'in '+p+' % aller Top-Turnierdecks',filler:'füllt das Deck auf',xyzR:r=>'Xyz Rang '+r+': genug Monster dieser Stufe',linkG:'Link mit allgemeinem Material',metaX:lv=>'Metamorphose-Ziel für Stufe '+lv,syn:'Synchro – das Deck hat einen Empfänger',fus:s=>'Fusion aus '+s,
   warnType:(t,k)=>'⚠ braucht mehr '+t+'-Monster (nur '+k+')',warnChaos:'⚠ braucht je 4 LICHT- und FINSTERNIS-Monster',warnAttr:(a,k)=>'⚠ braucht mehr '+AN(a)+'-Monster (nur '+k+')'}},
-en:{duel:'Duel',offQ:'Use everything offline?',offTxt:'Downloads all card images (about 300 MB) once. After that the app works without internet. Wi-Fi recommended.',offYes:'⬇ Save all images offline',offN:(a,b)=>'⬇ '+a+' / '+b+' images saved …',offDone:'✓ All images saved offline',offFail:n=>n+' images still missing – tap again later',activeQ:'Choose active deck',nowActive:n=>'Active: '+n,editDeck:'✎ Edit active deck',S:{name:'Sort: Name A–Z',nameZ:'Name Z–A',kind:'Card kind',lvlD:'Level high → low',lvlA:'Level low → high',attr:'Attribute',race:'Monster type',use:'Most played'},wherePart:(n,d)=>'Add "'+n+'" to "'+d+'" – where?',pMain:'Main Deck',pExtra:'Extra Deck',pSide:'Side Deck',xOnly:'does not fit',sFull:k=>'Side Deck is full ('+k+')',sBig:k=>'Side Deck: '+k+' cards, 15 at most.',whichDeck:n=>'Add "'+n+'" to which deck?',notIn:(n,f)=>n+' is not in the '+f+' card pool.',forbD:n=>n+' is forbidden.',tooBig:k=>'Main Deck: '+k+' cards, 60 at most.',xBig:k=>'Extra Deck: '+k+' cards, 15 at most.',notLegal:'⚠ not legal',isLegal:'✓ legal',
+en:{duel:'Duel',noDeckChip:'Deck: none – tap',noDeckFmt:f=>'No '+f+' deck yet.',autoDeck:n=>'New deck "'+n+'" created',offQ:'Use everything offline?',offTxt:'Downloads all card images (about 300 MB) once. After that the app works without internet. Wi-Fi recommended.',offYes:'⬇ Save all images offline',offN:(a,b)=>'⬇ '+a+' / '+b+' images saved …',offDone:'✓ All images saved offline',offFail:n=>n+' images still missing – tap again later',activeQ:'Choose active deck',nowActive:n=>'Active: '+n,editDeck:'✎ Edit active deck',S:{name:'Sort: Name A–Z',nameZ:'Name Z–A',kind:'Card kind',lvlD:'Level high → low',lvlA:'Level low → high',attr:'Attribute',race:'Monster type',use:'Most played'},wherePart:(n,d)=>'Add "'+n+'" to "'+d+'" – where?',pMain:'Main Deck',pExtra:'Extra Deck',pSide:'Side Deck',xOnly:'does not fit',sFull:k=>'Side Deck is full ('+k+')',sBig:k=>'Side Deck: '+k+' cards, 15 at most.',whichDeck:n=>'Add "'+n+'" to which deck?',notIn:(n,f)=>n+' is not in the '+f+' card pool.',forbD:n=>n+' is forbidden.',tooBig:k=>'Main Deck: '+k+' cards, 60 at most.',xBig:k=>'Extra Deck: '+k+' cards, 15 at most.',notLegal:'⚠ not legal',isLegal:'✓ legal',
  hand:'🎴 Test hand',newHand:'New hand',draw:'+1 draw',odds:'Chance to open at least 1 copy',first:'5 cards',second:'6 cards',needCards:'The Main Deck needs at least 6 cards for a test hand.',
  exp:'📤 Export YDK',imp:'📥 Import YDK',impFile:'Choose YDK file',impPaste:'… or paste YDK text here',impGo:'Import',impDone:(k,u)=>k+' cards imported'+(u?', '+u+' unknown':''),impNone:'No cards found',expDone:n=>'Saved to Downloads: '+n,
  statT:'Statistics',attr:'Attributes',lvl:'Levels',types:'Types',tuners:'Tuners',fus:'Fusion',syn:'Synchro',
@@ -246,8 +245,8 @@ $('dminus').onclick=()=>change(cur,-1);$('dplus').onclick=()=>change(cur,1);$('d
 
 // Kopfzeile und Reiter
 let view='cards',editing=false;
-function header(){const x=deck();document.body.classList.toggle('has-deck',!!x);const a=$('active');a.hidden=!x||!!pick;
-  if(x)a.textContent=T('deckChip')(x.name,sum(x,false),MAIN_MIN);}
+function header(){const x=deck();document.body.classList.toggle('has-deck',!!x);const a=$('active');a.hidden=!!pick;
+  a.textContent=x?T('deckChip')(x.name,sum(x,false),MAIN_MIN):T('noDeckChip');}
 function show(v){view=v;$('tCards').setAttribute('aria-selected',v==='cards');$('tDecks').setAttribute('aria-selected',v==='decks');$('tDuel').setAttribute('aria-selected',v==='duel');
   grid.hidden=$('filters').hidden=v!=='cards';decksEl.hidden=v!=='decks';$('duel').hidden=v!=='duel';if(v==='decks')renderDecks();if(v==='duel')renderDuel();if(v==='cards')filter();scrollTo(0,0)}
 $('tCards').onclick=()=>show('cards');$('tDecks').onclick=()=>{endPick();editing=false;show('decks')};
@@ -255,12 +254,15 @@ $('active').onclick=deckMenu;
 function deckMenu(){const go=y=>{M.close();S.active=y.id;save();C.forEach(paint);header();filter();toast(T('nowActive')(y.name))};
   modal(el('h2',{},T('activeQ')),el('ul',{className:'dl'},...fdecks().map(y=>el('li',{},el('button',{className:y.id===S.active?'cur':'',onclick:()=>go(y)},
     el('span',{},y.name),el('small',{},T('mainExtra')(sum(y,false),sum(y,true))+(sumSide(y)?' · Side '+sumSide(y):'')))))),
-    el('button',{className:'ghost',style:'width:100%',onclick:()=>{M.close();editing=true;show('decks')}},T('editDeck')))}
+    fdecks().length?'':el('p',{className:'empty'},T('noDeckFmt')(FM[FMT].name)),
+    el('div',{className:'actions'},el('button',{onclick:()=>{M.close();const y=mkDeck();C.forEach(paint);header();filter();toast(T('nowActive')(y.name))}},T('newDeck')),
+      deck()?el('button',{className:'ghost',onclick:()=>{M.close();editing=true;show('decks')}},T('editDeck')):''))}
 $('tDuel').onclick=()=>{endPick();show('duel')};
 
 // Deckansicht
 function el(t,p,...k){const e=document.createElement(t);Object.assign(e,p||{});e.append(...k);return e}
-function newDeck(){const x={id:Date.now().toString(36),name:T('deckN')(S.decks.length+1),fmt:FMT,cards:{}};S.decks.push(x);S.active=x.id;save();header();editing=true;renderDecks();
+function mkDeck(){const x={id:Date.now().toString(36),name:T('deckN')(S.decks.length+1),fmt:FMT,cards:{},side:{}};S.decks.push(x);S.active=x.id;save();return x}
+function newDeck(){mkDeck();header();editing=true;renderDecks();
   setTimeout(()=>{const i=decksEl.querySelector('.head input');i&&i.select()},0)}
 const GRP=[['Monster',c=>!isX(c)&&c.g.startsWith('Monster')],['Zauber',c=>c.g==='Zauber'],['Fallen',c=>c.g==='Falle'],['Extra Deck',isX]];
 function renderDecks(){decksEl.textContent='';const x=deck();
@@ -519,7 +521,7 @@ function renderDuel(){const E=$('duel');E.textContent='';const sv=()=>localStora
 
 // Plus in der Kartenansicht: bei mehreren Decks im Format fragen, in welches die Karte soll (das wird dann aktiv)
 const fdecks=()=>S.decks.filter(y=>fmtOf(y)===FMT);
-function addTo(c){const ds=fdecks();if(!ds.length)return;if(ds.length<2)return partDlg(c,ds[0]);
+function addTo(c){const ds=fdecks();if(!ds.length){const y=mkDeck();C.forEach(paint);header();toast(T('autoDeck')(y.name));return partDlg(c,y)}if(ds.length<2)return partDlg(c,ds[0]);
   modal(el('h2',{},T('whichDeck')(N(c))),el('ul',{className:'dl'},...ds.map(y=>el('li',{},el('button',{className:y.id===S.active?'cur':'',
     onclick:()=>partDlg(c,y)},
     el('span',{},y.name),el('small',{},(y.cards[c.id]||0)+'× · '+T('mainExtra')(sum(y,false),sum(y,true))))))))}
