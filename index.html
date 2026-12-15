@@ -112,11 +112,11 @@ const byId={};C.forEach((c,i)=>{byId[c.id]=c;c.i=i});
 Object.entries({"41356846": 41356845, "6150045": 6150044, "81480460": 81480461, "73580472": 73580471, "23995347": 23995346, "23995348": 23995346, "89631140": 89631139, "89631141": 89631139, "89631142": 89631139, "89631143": 89631139, "89631144": 89631139, "89631145": 89631139, "89631146": 89631139, "78193832": 78193831, "91152257": 91152256, "91152258": 91152256, "57728571": 57728570, "70095155": 70095154, "1546124": 1546123, "46986415": 46986414, "46986416": 46986414, "46986417": 46986414, "46986418": 46986414, "46986419": 46986414, "36996508": 46986414, "46986420": 46986414, "46986421": 46986414, "38033122": 38033121, "38033123": 38033121, "38033124": 38033121, "38033125": 38033121, "38033126": 38033121, "98502114": 98502113, "98502115": 98502113, "83965311": 83965310, "84257639": 84257640, "80193356": 80193355, "21844577": 21844576, "58932616": 58932615, "89943724": 89943723, "20721929": 20721928, "40044919": 40044918, "31887906": 31887905, "68881650": 68881649, "4376659": 4376658, "31764354": 31764353, "81172177": 81172176, "73134081": 73134082, "99267151": 99267150, "45231178": 45231177, "81439174": 81439173, "6368039": 6368038, "69140099": 69140098, "36354008": 36354007, "31122091": 31122090, "18144506": 18144507, "77585514": 77585513, "37390590": 37390589, "40640058": 40640057, "40640059": 40640057, "97590748": 97590747, "90330454": 90330453, "87322378": 87322377, "68540058": 68540059, "32012842": 32012841, "83764718": 83764719, "83011277": 83011278, "10000001": 10000000, "10000002": 10000000, "19230407": 19230408, "39751093": 39751094, "42035045": 42035044, "27911550": 27911549, "27847700": 24094653, "74677423": 74677422, "74677424": 74677422, "74677425": 74677422, "74677426": 74677422, "74677427": 74677422, "64335804": 64335805, "88264979": 88264978, "14878872": 14878871, "83555667": 83555666, "23401840": 23401839, "47852925": 47852924, "18807108": 18807109, "44508095": 44508094, "70781053": 70781052, "70781054": 70781052, "70781055": 70781052, "90740330": 90740329, "84080938": 84080939, "41462084": 41462083, "49791928": 49791927, "15259704": 15259703, "35686187": 35686188, "80604091": 80604092, "56043446": 56043447, "14898067": 14898066, "77754945": 77754944, "57116034": 57116033, "91998120": 91998119, "91998121": 91998119}).forEach(([k,v])=>{if(byId[v])byId[k]=byId[v]});// YDK-Dateien nennen teils Alternativ-Artworks
 const limF=(c,f)=>{const s=c.F[f];return s===undefined||s==='VERBOTEN'?0:s==='1x'?1:s==='2x'?2:3},lim=c=>limF(c,FMT);
 const isX=c=>c.g==='Monster – Fusion'||c.g==='Monster – Synchro';
-const MAIN_MIN=40,MAIN_MAX=60,EXTRA_MAX=15;
+const MAIN_MIN=40,MAIN_MAX=60,EXTRA_MAX=15,SIDE_MAX=15;
 
 // Sprache
 const TX={
-de:{duel:'Duell',whichDeck:n=>'„'+n+'“ in welches Deck?',notIn:(n,f)=>n+' gibt es im '+f+'-Format nicht.',forbD:n=>n+' ist verboten.',tooBig:k=>'Main Deck: '+k+' Karten, höchstens 60.',xBig:k=>'Extra Deck: '+k+' Karten, höchstens 15.',notLegal:'⚠ nicht legal',isLegal:'✓ legal',
+de:{duel:'Duell',wherePart:(n,d)=>'„'+n+'“ in „'+d+'“ – wohin?',pMain:'Main Deck',pExtra:'Extra Deck',pSide:'Side Deck',xOnly:'passt nicht',sFull:k=>'Side Deck ist voll ('+k+')',sBig:k=>'Side Deck: '+k+' Karten, höchstens 15.',whichDeck:n=>'„'+n+'“ in welches Deck?',notIn:(n,f)=>n+' gibt es im '+f+'-Format nicht.',forbD:n=>n+' ist verboten.',tooBig:k=>'Main Deck: '+k+' Karten, höchstens 60.',xBig:k=>'Extra Deck: '+k+' Karten, höchstens 15.',notLegal:'⚠ nicht legal',isLegal:'✓ legal',
  hand:'🎴 Testhand',newHand:'Neue Hand',draw:'+1 ziehen',odds:'Chance auf mind. 1 Exemplar auf der Starthand',first:'5 Karten',second:'6 Karten',needCards:'Für die Testhand braucht das Main Deck mindestens 6 Karten.',
  exp:'📤 YDK exportieren',imp:'📥 YDK importieren',impFile:'YDK-Datei wählen',impPaste:'… oder YDK-Text hier einfügen',impGo:'Importieren',impDone:(k,u)=>k+' Karten importiert'+(u?', '+u+' unbekannt':''),impNone:'Keine Karten gefunden',expDone:n=>'Gespeichert in Downloads: '+n,
  statT:'Statistik',attr:'Attribute',lvl:'Stufen',types:'Typen',tuners:'Empfänger',fus:'Fusion',syn:'Synchro',
@@ -126,7 +126,7 @@ cards:'Karten',decks:'Decks',search:'Karte suchen…',allTypes:'Alle Typen',allC
  isForb:n=>n+' ist verboten',maxN:(k,n)=>'Maximal '+k+'× '+n,xFull:k=>'Extra Deck ist voll ('+k+')',mFull:k=>'Main Deck ist voll ('+k+')',saveFail:'Speichern fehlgeschlagen',
  deckChip:(n,k,m)=>'Deck: '+n+' · '+k+'/'+m,newDeck:'+ Neues Deck',suggestBtn:'✨ Deck vorschlagen',deckN:k=>'Deck '+k,noDecks:'Noch keine Decks. Leg eins an und füge dann in der Kartenansicht mit + Karten hinzu.',
  mainExtra:(a,x)=>'Main '+a+' · Extra '+x,deckName:'Deckname',back:'‹ Decks',main:'Main',extra:'Extra',
- G:{'Monster':'Monster','Zauber':'Zauber','Fallen':'Fallen','Extra Deck':'Extra Deck'},needMore:(k,m)=>'Main Deck: noch '+k+' Karten bis zum Minimum von '+m+'.',tooMany:(n,k,l)=>n+': '+k+'× im Deck, erlaubt '+l+'×.',legal:f=>'✓ Turnierlegal im '+f+'-Format',
+ G:{'Monster':'Monster','Zauber':'Zauber','Fallen':'Fallen','Extra Deck':'Extra Deck','Side Deck':'Side Deck'},needMore:(k,m)=>'Main Deck: noch '+k+' Karten bis zum Minimum von '+m+'.',tooMany:(n,k,l)=>n+': '+k+'× im Deck, erlaubt '+l+'×.',legal:f=>'✓ Turnierlegal im '+f+'-Format',
  empty:'Das Deck ist leer. Tippe auf „Karten hinzufügen“ und dann auf das + an einer Karte.',del:'Deck löschen',delQ:'Wirklich löschen?',deleted:'Deck gelöscht',addCards:'Karten hinzufügen',gallery:'Deck als Galerie',
  pickHint:'Wähle 1 bis 5 Karten mit +',pickN:k=>'Startkarten: '+k+'/5',max5:'Höchstens 5 Startkarten',start:'Start',pickAdd:'Als Startkarte wählen',pickDel:'Startkarte entfernen',
  sugName:'Vorschlag: ',backPick:'‹ Auswahl',builtFor:s=>'Gebaut um: '+s+'.',arch:(a,n)=>'Archetyp: '+a+' – Vorlage aus '+n+' Top-8-Turnierdecks.',noArch:'Kein Turnier-Archetyp passt genau. Gebaut aus Kartentexten und den meistgespielten Turnierkarten.',
@@ -136,7 +136,7 @@ cards:'Karten',decks:'Decks',search:'Karte suchen…',allTypes:'Alle Typen',allC
   chaosFor:(a,n)=>AN(a)+'-Monster für '+n,burn:n=>'macht Schaden wie '+n,flip:n=>'Flip-Effekt wie '+n,same:n=>'gleicher Typ wie '+n,
   used:p=>'in '+p+' % aller Top-Turnierdecks',filler:'füllt das Deck auf',metaX:lv=>'Metamorphose-Ziel für Stufe '+lv,syn:'Synchro – das Deck hat einen Empfänger',fus:s=>'Fusion aus '+s,
   warnType:(t,k)=>'⚠ braucht mehr '+t+'-Monster (nur '+k+')',warnChaos:'⚠ braucht je 4 LICHT- und FINSTERNIS-Monster',warnAttr:(a,k)=>'⚠ braucht mehr '+AN(a)+'-Monster (nur '+k+')'}},
-en:{duel:'Duel',whichDeck:n=>'Add "'+n+'" to which deck?',notIn:(n,f)=>n+' is not in the '+f+' card pool.',forbD:n=>n+' is forbidden.',tooBig:k=>'Main Deck: '+k+' cards, 60 at most.',xBig:k=>'Extra Deck: '+k+' cards, 15 at most.',notLegal:'⚠ not legal',isLegal:'✓ legal',
+en:{duel:'Duel',wherePart:(n,d)=>'Add "'+n+'" to "'+d+'" – where?',pMain:'Main Deck',pExtra:'Extra Deck',pSide:'Side Deck',xOnly:'does not fit',sFull:k=>'Side Deck is full ('+k+')',sBig:k=>'Side Deck: '+k+' cards, 15 at most.',whichDeck:n=>'Add "'+n+'" to which deck?',notIn:(n,f)=>n+' is not in the '+f+' card pool.',forbD:n=>n+' is forbidden.',tooBig:k=>'Main Deck: '+k+' cards, 60 at most.',xBig:k=>'Extra Deck: '+k+' cards, 15 at most.',notLegal:'⚠ not legal',isLegal:'✓ legal',
  hand:'🎴 Test hand',newHand:'New hand',draw:'+1 draw',odds:'Chance to open at least 1 copy',first:'5 cards',second:'6 cards',needCards:'The Main Deck needs at least 6 cards for a test hand.',
  exp:'📤 Export YDK',imp:'📥 Import YDK',impFile:'Choose YDK file',impPaste:'… or paste YDK text here',impGo:'Import',impDone:(k,u)=>k+' cards imported'+(u?', '+u+' unknown':''),impNone:'No cards found',expDone:n=>'Saved to Downloads: '+n,
  statT:'Statistics',attr:'Attributes',lvl:'Levels',types:'Types',tuners:'Tuners',fus:'Fusion',syn:'Synchro',
@@ -146,7 +146,7 @@ cards:'Cards',decks:'Decks',search:'Search cards…',allTypes:'All types',allCar
  isForb:n=>n+' is forbidden',maxN:(k,n)=>'At most '+k+'× '+n,xFull:k=>'Extra Deck is full ('+k+')',mFull:k=>'Main Deck is full ('+k+')',saveFail:'Saving failed',
  deckChip:(n,k,m)=>'Deck: '+n+' · '+k+'/'+m,newDeck:'+ New deck',suggestBtn:'✨ Suggest a deck',deckN:k=>'Deck '+k,noDecks:'No decks yet. Create one, then add cards with + in the card view.',
  mainExtra:(a,x)=>'Main '+a+' · Extra '+x,deckName:'Deck name',back:'‹ Decks',main:'Main',extra:'Extra',
- G:{'Monster':'Monsters','Zauber':'Spells','Fallen':'Traps','Extra Deck':'Extra Deck'},needMore:(k,m)=>'Main Deck: '+k+' more cards to reach the minimum of '+m+'.',tooMany:(n,k,l)=>n+': '+k+'× in deck, '+l+'× allowed.',legal:f=>'✓ Tournament legal in '+f+' format',
+ G:{'Monster':'Monsters','Zauber':'Spells','Fallen':'Traps','Extra Deck':'Extra Deck','Side Deck':'Side Deck'},needMore:(k,m)=>'Main Deck: '+k+' more cards to reach the minimum of '+m+'.',tooMany:(n,k,l)=>n+': '+k+'× in deck, '+l+'× allowed.',legal:f=>'✓ Tournament legal in '+f+' format',
  empty:'The deck is empty. Tap "Add cards", then the + on a card.',del:'Delete deck',delQ:'Really delete?',deleted:'Deck deleted',addCards:'Add cards',gallery:'Deck as gallery',
  pickHint:'Pick 1 to 5 cards with +',pickN:k=>'Starting cards: '+k+'/5',max5:'At most 5 starting cards',start:'Start',pickAdd:'Pick as starting card',pickDel:'Remove starting card',
  sugName:'Suggestion: ',backPick:'‹ Picks',builtFor:s=>'Built around: '+s+'.',arch:(a,n)=>'Archetype: '+a+' – template from '+n+' top-8 tournament decks.',noArch:'No tournament archetype fits exactly. Built from card texts and the most played tournament cards.',
@@ -171,21 +171,24 @@ if(!S||!Array.isArray(S.decks))S={decks:[],active:null};
 const save=()=>{try{localStorage.setItem('goatDecks',JSON.stringify(S))}catch(e){toast(T('saveFail'))}};
 const deck=()=>S.decks.find(x=>x.id===S.active)||null;
 const have=c=>{const x=deck();return x&&x.cards[c.id]||0};
+// Side Deck: x.side={kartenId:anzahl}; Kopien zählen über Main/Extra und Side zusammen gegen das Limit
+const sideN=(x,c)=>x&&x.side&&x.side[c.id]||0,sumSide=x=>Object.values(x.side||{}).reduce((a,v)=>a+v,0),tot=(x,c)=>(x.cards[c.id]||0)+sideN(x,c);
 const sum=(x,extra)=>Object.keys(x.cards).reduce((s,id)=>s+(byId[id]&&isX(byId[id])===extra?x.cards[id]:0),0);
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2200)}
 
-function change(c,delta){
-  const x=deck();if(!x)return;
-  const n=have(c)+delta;
+function change(c,delta,part){
+  const x=deck();if(!x)return;const side=part==='side';if(side&&!x.side)x.side={};
+  const P=side?x.side:x.cards,n=(P[c.id]||0)+delta;
   if(delta>0){
     if(lim(c)===0)return toast(T('isForb')(N(c)));
-    if(n>lim(c))return toast(T('maxN')(lim(c),N(c)));
-    if(isX(c)&&sum(x,true)>=EXTRA_MAX)return toast(T('xFull')(EXTRA_MAX));
-    if(!isX(c)&&sum(x,false)>=MAIN_MAX)return toast(T('mFull')(MAIN_MAX));
+    if(tot(x,c)+delta>lim(c))return toast(T('maxN')(lim(c),N(c)));
+    if(side){if(sumSide(x)>=SIDE_MAX)return toast(T('sFull')(SIDE_MAX))}
+    else if(isX(c)&&sum(x,true)>=EXTRA_MAX)return toast(T('xFull')(EXTRA_MAX));
+    else if(!isX(c)&&sum(x,false)>=MAIN_MAX)return toast(T('mFull')(MAIN_MAX));
   }
-  if(n<=0)delete x.cards[c.id];else x.cards[c.id]=n;
+  if(n<=0)delete P[c.id];else P[c.id]=n;
   save();paint(c);header();
-  if(!d.open||cur!==c)toast((delta>0?'+1 ':'−1 ')+N(c)+' ('+(n>0?n:0)+'×)');
+  if(!d.open||cur!==c)toast((delta>0?'+1 ':'−1 ')+N(c)+' ('+(n>0?n:0)+'×'+(side?' Side':'')+')');
   if(view==='decks')renderDecks();
 }
 
@@ -198,11 +201,11 @@ const tiles=C.map(c=>{const f=document.createElement('figure');f.tabIndex=0;
   grid.append(f);return f});
 function paint(c){const t=tiles[c.i],a=t.querySelector('.add');
   if(pick){const s=pick.has(c.i);t.querySelector('.n').textContent=s?T('start'):'';a.textContent=s?'✓':'+';a.disabled=!s&&(pick.size>=5||lim(c)===0);t.classList.toggle('sel',s)}
-  else{const n=have(c);t.querySelector('.n').textContent=n?n+'×':'';a.textContent='+';a.disabled=lim(c)===0||(fdecks().length<2&&n>=lim(c));t.classList.remove('sel')}
+  else{const n=have(c),sd=sideN(deck(),c);t.querySelector('.n').textContent=(n?n+'×':'')+(sd?(n?' ':'')+'S'+sd:'');a.textContent='+';a.disabled=lim(c)===0||(fdecks().length<2&&n+sd>=lim(c));t.classList.remove('sel')}
   if(d.open&&cur===c)dlg()}
 // Suche findet deutsche und englische Namen
 function filter(){const s=q.value.toLowerCase().trim();let n=0;let all=0;C.forEach((c,i)=>{if(c.b===undefined){tiles[i].hidden=true;return}all++;const ok=(!s||c.n.toLowerCase().includes(s)||c.nd.toLowerCase().includes(s)||X(c).toLowerCase().includes(s))&&(!g.value||c.g===g.value)&&
-  (!b.value||(b.value==='ban'?c.b:b.value==='free'?!c.b:b.value==='deck'?have(c):c.b===b.value));tiles[i].hidden=!ok;n+=ok?1:0});cnt.textContent=T('count')(n,all)}
+  (!b.value||(b.value==='ban'?c.b:b.value==='free'?!c.b:b.value==='deck'?have(c)||sideN(deck(),c):c.b===b.value));tiles[i].hidden=!ok;n+=ok?1:0});cnt.textContent=T('count')(n,all)}
 q.oninput=g.onchange=b.onchange=filter;
 
 // Texte der Oberfläche in der gewählten Sprache setzen
@@ -226,7 +229,7 @@ function openCard(c){cur=c;$('di').src=`img/${c.id}.jpg`;$('di').alt=N(c);$('dn'
 function dlg(){const x=deck(),dp=$('dpick');dp.hidden=!pick;
   if(pick){const s=pick.has(cur.i);dp.textContent=s?T('pickDel'):T('pickAdd');dp.className=s?'ghost':'';dp.disabled=!s&&(pick.size>=5||lim(cur)===0)}
   $('dq').hidden=!x||!!pick;if(!x||pick)return;$('dqn').textContent=T('inDeckQ')(x.name);$('dqc').textContent=have(cur);
-  $('dminus').disabled=!have(cur);$('dplus').disabled=have(cur)>=lim(cur)}
+  $('dminus').disabled=!have(cur);$('dplus').disabled=tot(x,cur)>=lim(cur)}
 $('dminus').onclick=()=>change(cur,-1);$('dplus').onclick=()=>change(cur,1);$('dclose').onclick=()=>d.close();$('dpick').onclick=()=>togglePick(cur);
 
 // Kopfzeile und Reiter
@@ -251,26 +254,27 @@ function renderDecks(){decksEl.textContent='';const x=deck();
     if(!S.decks.length)return decksEl.append(el('p',{className:'empty'},T('noDecks')));
     const ul=el('ul',{className:'dl'});
     S.decks.forEach(y=>ul.append(el('li',{},el('button',{className:y.id===S.active?'cur':'',onclick:()=>{if(fmtOf(y)!==FMT)switchFmt(fmtOf(y));S.active=y.id;save();header();editing=true;renderDecks()}},
-      el('span',{},el('span',{className:'fm'},FM[fmtOf(y)].name),y.name),el('small',{},T('mainExtra')(sum(y,false),sum(y,true))+' · '+(problems(y,fmtOf(y)).length?T('notLegal'):T('isLegal')))))));
+      el('span',{},el('span',{className:'fm'},FM[fmtOf(y)].name),y.name),el('small',{},T('mainExtra')(sum(y,false),sum(y,true))+(sumSide(y)?' · Side '+sumSide(y):'')+' · '+(problems(y,fmtOf(y)).length?T('notLegal'):T('isLegal')))))));
     return decksEl.append(ul)}
   const main=sum(x,false),extra=sum(x,true);
   const name=el('input',{value:x.name,ariaLabel:T('deckName'),maxLength:40});name.onchange=()=>{x.name=name.value.trim()||x.name;name.value=x.name;save();header()};
   decksEl.append(el('div',{className:'head'},el('button',{className:'ghost',onclick:()=>{editing=false;renderDecks()}},T('back')),name));
   const ids=Object.keys(x.cards).map(id=>byId[id]).filter(Boolean).sort((a,c)=>N(a).localeCompare(N(c)));
   const st=el('div',{className:'stats'});
-  st.append(el('span',{},T('main')+' ',el('b',{},main+''),' / '+MAIN_MIN+'–'+MAIN_MAX),el('span',{},T('extra')+' ',el('b',{},extra+''),' / '+EXTRA_MAX));
+  st.append(el('span',{},T('main')+' ',el('b',{},main+''),' / '+MAIN_MIN+'–'+MAIN_MAX),el('span',{},T('extra')+' ',el('b',{},extra+''),' / '+EXTRA_MAX),el('span',{},'Side ',el('b',{},sumSide(x)+''),' / '+SIDE_MAX));
   GRP.slice(0,3).forEach(([t,f])=>st.append(el('span',{},T('G')[t]+' ',el('b',{},ids.filter(f).reduce((s,c)=>s+x.cards[c.id],0)+''))));
   decksEl.append(st,deckStats(x,ids));
   // Banlisten-Prüfung für das Format des Decks
   const P=problems(x,FMT);P.forEach(t=>decksEl.append(el('p',{className:'msg warn'},t)));
   if(!P.length)decksEl.append(el('p',{className:'msg ok'},T('legal')(FM[FMT].name)));
-  GRP.forEach(([t,f])=>{const list=ids.filter(f);if(!list.length)return;
-    decksEl.append(el('h3',{},T('G')[t]+' ('+list.reduce((s,c)=>s+x.cards[c.id],0)+')'));
+  const sids=Object.keys(x.side||{}).map(id=>byId[id]).filter(Boolean).sort((a,c)=>N(a).localeCompare(N(c)));
+  [...GRP.map(([t,f])=>[t,ids.filter(f),x.cards]),['Side Deck',sids,x.side||{},'side']].forEach(([t,list,P,part])=>{if(!list.length)return;
+    decksEl.append(el('h3',{},T('G')[t]+' ('+list.reduce((s,c)=>s+P[c.id],0)+')'));
     list.forEach(c=>{const im=el('img',{src:`img/${c.id}.jpg`,alt:'',loading:'lazy',onclick:()=>openCard(c)});
       decksEl.append(el('div',{className:'row'},im,el('span',{className:'nm',onclick:()=>openCard(c)},N(c)+(c.b?' ('+BN(c.b)+')':'')),
-        el('button',{className:'ghost',ariaLabel:T('less'),onclick:()=>change(c,-1)},'−'),el('span',{className:'c'},x.cards[c.id]+''),
-        el('button',{ariaLabel:T('more'),disabled:x.cards[c.id]>=lim(c),onclick:()=>change(c,1)},'+')))})});
-  if(!ids.length)decksEl.append(el('p',{className:'empty'},T('empty')));
+        el('button',{className:'ghost',ariaLabel:T('less'),onclick:()=>change(c,-1,part)},'−'),el('span',{className:'c'},P[c.id]+''),
+        el('button',{ariaLabel:T('more'),disabled:tot(x,c)>=lim(c),onclick:()=>change(c,1,part)},'+')))})});
+  if(!ids.length&&!sids.length)decksEl.append(el('p',{className:'empty'},T('empty')));
   const del=el('button',{className:'danger'},T('del'));let armed=false;
   del.onclick=()=>{if(!armed){armed=true;del.textContent=T('delQ');return}
     S.decks=S.decks.filter(y=>y!==x);S.active=(fdecks()[0]||{}).id||null;save();header();editing=false;renderDecks();toast(T('deleted'))};
@@ -419,9 +423,9 @@ function renderSug(){const D=sug.cards,list=[...D.keys()].map(i=>C[i]).sort((a,c
 }
 
 // Banlisten-Prüfung: Liste der Probleme im Format f (leer = turnierlegal)
-function problems(x,f){const P=[],m=sum(x,false),e=sum(x,true);
-  if(m<MAIN_MIN)P.push(T('needMore')(MAIN_MIN-m,MAIN_MIN));if(m>MAIN_MAX)P.push(T('tooBig')(m));if(e>EXTRA_MAX)P.push(T('xBig')(e));
-  Object.keys(x.cards).forEach(id=>{const c=byId[id];if(!c)return;const n=x.cards[id],l=limF(c,f);if(n<=l)return;
+function problems(x,f){const P=[],m=sum(x,false),e=sum(x,true),sd=sumSide(x);
+  if(m<MAIN_MIN)P.push(T('needMore')(MAIN_MIN-m,MAIN_MIN));if(m>MAIN_MAX)P.push(T('tooBig')(m));if(e>EXTRA_MAX)P.push(T('xBig')(e));if(sd>SIDE_MAX)P.push(T('sBig')(sd));
+  [...new Set([...Object.keys(x.cards),...Object.keys(x.side||{})])].forEach(id=>{const c=byId[id];if(!c)return;const n=tot(x,c),l=limF(c,f);if(n<=l)return;
     P.push(c.F[f]===undefined?T('notIn')(N(c),FM[f].name):c.F[f]==='VERBOTEN'?T('forbD')(N(c)):T('tooMany')(N(c),n,l))});return P}
 
 // Deck-Statistik: Attribute, Stufen, Typen, Empfänger, Extra Deck
@@ -453,16 +457,17 @@ function handDlg(x){const pool=[];Object.keys(x.cards).forEach(id=>{const c=byId
 
 // YDK (Format von EDOPro, Dueling Book, formatlibrary): Kartennummern je Zeile unter #main / #extra / !side
 function ydkText(x){const ids=k=>Object.keys(x.cards).filter(id=>byId[id]&&isX(byId[id])===k).flatMap(id=>Array(x.cards[id]).fill(id));
-  return ['#created by GOAT Karten','#main',...ids(false),'#extra',...ids(true),'!side',''].join('\n')}
+  const side=Object.keys(x.side||{}).filter(id=>byId[id]).flatMap(id=>Array(x.side[id]).fill(id));
+  return ['#created by GOAT Karten','#main',...ids(false),'#extra',...ids(true),'!side',...side,''].join('\n')}
 function exportYdk(x){const name=(x.name.replace(/[^\w\-äöüÄÖÜß ]+/g,'').trim()||'deck')+'.ydk',t=ydkText(x);
   if(window.Android&&Android.saveText){toast(Android.saveText(name,t)?T('expDone')(name):T('saveFail'));return}
   const a=el('a',{href:URL.createObjectURL(new Blob([t],{type:'text/plain'})),download:name});document.body.append(a);a.click();a.remove()}
 function importDlg(){const ta=el('textarea',{rows:6,placeholder:T('impPaste')}),fi=el('input',{type:'file',hidden:true}),fn=el('span',{className:'lead'});let fname='';
   fi.onchange=()=>{const f=fi.files[0];if(!f)return;fn.textContent=' '+f.name;fname=f.name.replace(/(\.ydk)?(\.txt)?$/i,'');f.text().then(t=>ta.value=t)};
   modal(el('h2',{},T('imp')+' ('+FM[FMT].name+')'),el('div',{},el('button',{className:'ghost',onclick:()=>fi.click()},T('impFile')),fn,fi),ta,el('div',{className:'actions'},el('button',{onclick:()=>{
-    const x={id:Date.now().toString(36),name:(fname||'Import').slice(0,40),fmt:FMT,cards:{}};let sec=false,k=0,u=0;
-    ta.value.split(/\r?\n/).forEach(l=>{l=l.trim();if(l.startsWith('#main')||l.startsWith('#extra'))sec=true;else if(l.startsWith('!side'))sec=false;
-      else if(sec&&/^\d+$/.test(l)){const c=byId[+l];if(c){x.cards[c.id]=(x.cards[c.id]||0)+1;k++}else u++}});
+    const x={id:Date.now().toString(36),name:(fname||'Import').slice(0,40),fmt:FMT,cards:{},side:{}};let sec=null,k=0,u=0;
+    ta.value.split(/\r?\n/).forEach(l=>{l=l.trim();if(l.startsWith('#main')||l.startsWith('#extra'))sec=x.cards;else if(l.startsWith('!side'))sec=x.side;
+      else if(sec&&/^\d+$/.test(l)){const c=byId[+l];if(c){sec[c.id]=(sec[c.id]||0)+1;k++}else u++}});
     if(!k)return toast(T('impNone'));S.decks.push(x);S.active=x.id;save();M.close();header();C.forEach(paint);editing=true;show('decks');toast(T('impDone')(k,u))}},T('impGo'))))}
 
 // Duell: Lebenspunkte beider Spieler, Rückgängig, Münze, Würfel. Bleibt nach Neustart erhalten.
@@ -484,10 +489,15 @@ function renderDuel(){const E=$('duel');E.textContent='';const sv=()=>localStora
 
 // Plus in der Kartenansicht: bei mehreren Decks im Format fragen, in welches die Karte soll (das wird dann aktiv)
 const fdecks=()=>S.decks.filter(y=>fmtOf(y)===FMT);
-function addTo(c){const ds=fdecks();if(ds.length<2)return change(c,1);
+function addTo(c){const ds=fdecks();if(!ds.length)return;if(ds.length<2)return partDlg(c,ds[0]);
   modal(el('h2',{},T('whichDeck')(N(c))),el('ul',{className:'dl'},...ds.map(y=>el('li',{},el('button',{className:y.id===S.active?'cur':'',
-    onclick:()=>{M.close();if(S.active!==y.id){S.active=y.id;save();C.forEach(paint);header()}change(c,1)}},
+    onclick:()=>partDlg(c,y)},
     el('span',{},y.name),el('small',{},(y.cards[c.id]||0)+'× · '+T('mainExtra')(sum(y,false),sum(y,true))))))))}
+
+// Danach: Main Deck, Extra Deck oder Side Deck? (Fusion/Synchro nur ins Extra, alle anderen nicht)
+function partDlg(c,y){const go=part=>{M.close();if(S.active!==y.id){S.active=y.id;save();C.forEach(paint);header()}change(c,1,part)};
+  const opt=(t,part,ok,n)=>el('li',{},el('button',{disabled:!ok,onclick:()=>go(part)},el('span',{},T(t)),el('small',{},ok?n+'×':T('xOnly'))));
+  modal(el('h2',{},T('wherePart')(N(c),y.name)),el('ul',{className:'dl'},opt('pMain','',!isX(c),isX(c)?0:y.cards[c.id]||0),opt('pExtra','',isX(c),isX(c)?y.cards[c.id]||0:0),opt('pSide','side',true,sideN(y,c))))}
 
 setFmt(FMT);lang();show('cards');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
