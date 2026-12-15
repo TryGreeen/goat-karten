@@ -273,7 +273,7 @@ function renderDecks(){decksEl.textContent='';const x=deck();
   if(!ids.length)decksEl.append(el('p',{className:'empty'},T('empty')));
   const del=el('button',{className:'danger'},T('del'));let armed=false;
   del.onclick=()=>{if(!armed){armed=true;del.textContent=T('delQ');return}
-    S.decks=S.decks.filter(y=>y!==x);S.active=S.decks.length?S.decks[0].id:null;save();header();editing=false;renderDecks();toast(T('deleted'))};
+    S.decks=S.decks.filter(y=>y!==x);S.active=(fdecks()[0]||{}).id||null;save();header();editing=false;renderDecks();toast(T('deleted'))};
   decksEl.append(el('div',{className:'actions'},el('button',{onclick:()=>show('cards')},T('addCards')),
     el('button',{className:'ghost',onclick:()=>{b.value='deck';show('cards')}},T('gallery')),el('button',{className:'ghost',onclick:()=>handDlg(x)},T('hand')),el('button',{className:'ghost',onclick:()=>exportYdk(x)},T('exp'))),el('div',{className:'actions'},del));
 }
@@ -457,9 +457,9 @@ function ydkText(x){const ids=k=>Object.keys(x.cards).filter(id=>byId[id]&&isX(b
 function exportYdk(x){const name=(x.name.replace(/[^\w\-äöüÄÖÜß ]+/g,'').trim()||'deck')+'.ydk',t=ydkText(x);
   if(window.Android&&Android.saveText){toast(Android.saveText(name,t)?T('expDone')(name):T('saveFail'));return}
   const a=el('a',{href:URL.createObjectURL(new Blob([t],{type:'text/plain'})),download:name});document.body.append(a);a.click();a.remove()}
-function importDlg(){const ta=el('textarea',{rows:6,placeholder:T('impPaste')}),fi=el('input',{type:'file',accept:'.ydk,.txt,text/plain'});let fname='';
-  fi.onchange=()=>{const f=fi.files[0];if(!f)return;fname=f.name.replace(/\.[^.]*$/,'');f.text().then(t=>ta.value=t)};
-  modal(el('h2',{},T('imp')+' ('+FM[FMT].name+')'),el('p',{className:'lead'},T('impFile')),fi,ta,el('div',{className:'actions'},el('button',{onclick:()=>{
+function importDlg(){const ta=el('textarea',{rows:6,placeholder:T('impPaste')}),fi=el('input',{type:'file',hidden:true}),fn=el('span',{className:'lead'});let fname='';
+  fi.onchange=()=>{const f=fi.files[0];if(!f)return;fn.textContent=' '+f.name;fname=f.name.replace(/(\.ydk)?(\.txt)?$/i,'');f.text().then(t=>ta.value=t)};
+  modal(el('h2',{},T('imp')+' ('+FM[FMT].name+')'),el('div',{},el('button',{className:'ghost',onclick:()=>fi.click()},T('impFile')),fn,fi),ta,el('div',{className:'actions'},el('button',{onclick:()=>{
     const x={id:Date.now().toString(36),name:(fname||'Import').slice(0,40),fmt:FMT,cards:{}};let sec=false,k=0,u=0;
     ta.value.split(/\r?\n/).forEach(l=>{l=l.trim();if(l.startsWith('#main')||l.startsWith('#extra'))sec=true;else if(l.startsWith('!side'))sec=false;
       else if(sec&&/^\d+$/.test(l)){const c=byId[+l];if(c){x.cards[c.id]=(x.cards[c.id]||0)+1;k++}else u++}});
