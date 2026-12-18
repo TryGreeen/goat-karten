@@ -74,6 +74,11 @@ textarea{background:var(--card);color:var(--fg);border:1px solid #333944;border-
 .pl{background:var(--card);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:center;min-width:0}
 .pn{color:var(--mut);font-weight:600}.pv{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}.pv.dead{color:var(--bad)}
 .log{list-style:none;padding:0;margin:0;font-size:14px;color:var(--mut)}.log li{padding:3px 0;border-bottom:1px solid var(--line)}
+#roll{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000e;color:#fff;border-radius:14px;padding:22px 28px 12px;text-align:center;z-index:5;pointer-events:none;perspective:500px;min-width:130px}
+#roll p{margin:16px 0 0;font-weight:700;font-size:17px;min-height:1.4em}
+.spin{position:relative;width:64px;height:64px;margin:0 auto;transform-style:preserve-3d}.spin>i{position:absolute;inset:0;backface-visibility:hidden;font-style:normal}
+.coin>i{border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a3,#d9a520 60%,#9a6d08);border:3px solid #8a6208;color:#4a3300;font-weight:800;font-size:15px;display:grid;place-items:center}
+.die>i{background:#f6f3ea;border-radius:9px;box-shadow:inset 0 0 0 1px #b9b3a2;display:grid;grid-template-columns:repeat(3,1fr);padding:8px;place-items:center}.die>i>u{width:11px;height:11px;border-radius:50%}.die>i>u.p{background:#1b1b1b}
 .hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}#m .hand img{width:100%;max-height:none;border-radius:4px;cursor:pointer}
 .odds{width:100%;border-collapse:collapse;font-size:13px}.odds td,.odds th{padding:4px;border-bottom:1px solid var(--line);text-align:right}.odds td:first-child{text-align:left}
 </style></head><body>
@@ -92,6 +97,7 @@ textarea{background:var(--card);color:var(--fg);border:1px solid #333944;border-
 <main id="grid"></main>
 <section id="decks" hidden></section>
 <section id="duel" hidden></section>
+<div id="roll" role="status" hidden></div>
 <dialog id="m"></dialog>
 <dialog id="d"><div class="w"><img id="di" alt=""><div style="flex:1;min-width:200px"><h2 id="dn"></h2><div id="dm" style="color:var(--mut)"></div>
 <div class="qty" id="dq"><span id="dqn"></span><button id="dminus">−</button><b id="dqc"></b><button id="dplus">+</button></div>
@@ -257,7 +263,7 @@ let view='cards',editing=false;
 function header(){const x=deck();document.body.classList.toggle('has-deck',!!x);const a=$('active');a.hidden=!!pick||view==='coll';
   a.textContent=x?T('deckChip')(x.name,sum(x,false),MAIN_MIN):T('noDeckChip');}
 function show(v){const was=view;view=v;$('tColl').setAttribute('aria-selected',v==='coll');document.body.classList.toggle('coll',v==='coll');$('tCards').setAttribute('aria-selected',v==='cards');$('tDecks').setAttribute('aria-selected',v==='decks');$('tDuel').setAttribute('aria-selected',v==='duel');
-  const g2=v==='cards'||v==='coll';grid.hidden=$('filters').hidden=!g2;if(g2&&(was==='coll')!==(v==='coll'))C.forEach(paint);header();decksEl.hidden=v!=='decks';$('duel').hidden=v!=='duel';if(v==='decks')renderDecks();if(v==='duel')renderDuel();if(g2)filter();scrollTo(0,0)}
+  const g2=v==='cards'||v==='coll';grid.hidden=$('filters').hidden=!g2;if(g2&&(was==='coll')!==(v==='coll'))C.forEach(paint);header();decksEl.hidden=v!=='decks';$('duel').hidden=v!=='duel';if(v==='decks')renderDecks();if(v==='duel')renderDuel();else $('roll').hidden=true;keepOn();if(g2)filter();scrollTo(0,0)}
 $('tCards').onclick=()=>show('cards');$('tColl').onclick=()=>{endPick();show('coll')};$('tDecks').onclick=()=>{endPick();editing=false;show('decks')};
 $('active').onclick=deckMenu;
 function deckMenu(){const go=y=>{M.close();if(fmtOf(y)!==FMT)switchFmt(fmtOf(y));S.active=y.id;save();b.value='deck';C.forEach(paint);header();filter();toast(T('nowActive')(y.name))};
@@ -523,6 +529,23 @@ function importDlg(){const ta=el('textarea',{rows:6,placeholder:T('impPaste')}),
 let DU=null;try{DU=JSON.parse(localStorage.getItem(K+'Duel'))}catch(e){}
 if(!DU||!Array.isArray(DU.lp))DU={lp:[8000,8000],log:[]};
 let amt='';
+// Bildschirm bleibt an, solange der Duell-Reiter offen ist (App: Fenster-Flag, Browser/iPhone: Wake Lock)
+let wl=null;
+async function keepOn(){const on=view==='duel';if(window.Android&&Android.keepOn)return Android.keepOn(on);
+  if(!on){if(wl)wl.release();wl=null;return}
+  if(!navigator.wakeLock||document.hidden||wl&&!wl.released)return;
+  try{const l=await navigator.wakeLock.request('screen');if(view!=='duel'||wl&&!wl.released)l.release();else wl=l}catch(e){}} // abgelehnt (z. B. Energiesparmodus): Bildschirm verhält sich normal
+document.addEventListener('visibilitychange',keepOn); // der Browser gibt die Sperre beim Wegwechseln selbst frei
+// Münze und Würfel: dreht sich unten ein und bleibt auf dem Ergebnis liegen
+const PIPS=['4','08','048','0268','02468','023568'],SIDE=['','rotateX(90deg)','rotateY(90deg)','rotateY(-90deg)','rotateX(-90deg)','rotateY(180deg)'],TURN=[[0,0],[-90,0],[0,-90],[0,90],[90,0],[0,180]];
+let rt,re;
+function roll(die){const r=$('roll'),n=Math.floor(Math.random()*(die?6:2)),[x,y]=die?TURN[n]:[0,n*180],txt=el('p',{});
+  const s=die?el('div',{className:'spin die'},...PIPS.map((p,i)=>el('i',{style:'transform:'+SIDE[i]+' translateZ(32px)'},...[...'012345678'].map(k=>el('u',{className:p.includes(k)?'p':''}))))):
+    el('div',{className:'spin coin'},el('i',{},T('heads')),el('i',{style:'transform:rotateY(180deg)'},T('tails')));
+  clearTimeout(rt);clearTimeout(re);$('toast').hidden=true;r.textContent='';r.append(s,txt);r.hidden=false;
+  const ms=matchMedia('(prefers-reduced-motion:reduce)').matches?0:1200,end='rotateX('+x+'deg) rotateY('+y+'deg)';s.style.transform=end;
+  if(ms)s.animate([{transform:'translateY(-50px) rotateX('+(x-(die?720:0))+'deg) rotateY('+(y-1440)+'deg)'},{transform:'translateY(0) '+end}],{duration:ms,easing:'cubic-bezier(.15,.7,.3,1)'});
+  rt=setTimeout(()=>{txt.textContent=die?T('rolled')(n+1):T(n?'tails':'heads');re=setTimeout(()=>r.hidden=true,2500)},ms)}
 function renderDuel(){const E=$('duel');E.textContent='';const sv=()=>localStorage.setItem(K+'Duel',JSON.stringify(DU)),names=[T('you'),T('opp')],val=()=>parseInt(amt,10)||0;
   const apply=(p,v)=>{if(!v)return;const o=DU.lp[p];DU.lp[p]=Math.max(0,o+v);DU.log.unshift([p,o,DU.lp[p]]);DU.log=DU.log.slice(0,50);sv();amt='';renderDuel();if(!DU.lp[p])toast(T('win')(names[1-p]))};
   const box=el('div',{className:'lp'});
@@ -533,7 +556,7 @@ function renderDuel(){const E=$('duel');E.textContent='';const sv=()=>localStora
   const quick=el('div',{className:'actions',style:'margin-top:8px'},...[50,100,500,1000].map(v=>el('button',{className:'ghost',onclick:()=>{amt=String(val()+v);inp.value=amt}},'+'+v)),el('button',{className:'ghost',onclick:()=>{amt='';inp.value=''}},'C'));
   const rs=el('button',{className:'danger'},T('reset'));let armed=false;rs.onclick=()=>{if(!armed){armed=true;rs.textContent=T('resetQ');return}DU={lp:[8000,8000],log:[]};sv();renderDuel()};
   const tools=el('div',{className:'actions'},el('button',{className:'ghost',disabled:!DU.log.length,onclick:()=>{const [p,o]=DU.log.shift();DU.lp[p]=o;sv();renderDuel()}},T('undo')),
-    el('button',{className:'ghost',onclick:()=>toast(Math.random()<.5?T('heads'):T('tails'))},T('coin')),el('button',{className:'ghost',onclick:()=>toast(T('rolled')(1+Math.floor(Math.random()*6)))},T('dice')),rs);
+    el('button',{className:'ghost',onclick:()=>roll(0)},T('coin')),el('button',{className:'ghost',onclick:()=>roll(1)},T('dice')),rs);
   E.append(box,inp,quick,tools,el('h3',{},'Log'),DU.log.length?el('ul',{className:'log'},...DU.log.map(([p,o,n])=>el('li',{},names[p]+': '+o+' → '+n+' ('+(n>o?'+':'')+(n-o)+')'))):el('p',{className:'empty'},T('noLog')))}
 
 // Plus in der Kartenansicht: bei mehreren Decks im Format fragen, in welches die Karte soll (das wird dann aktiv)
