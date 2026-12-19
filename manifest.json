@@ -1,6 +1,6 @@
 {
- "name": "Yu-Gi-Oh Karten-Helfer",
- "short_name": "Karten-Helfer",
+ "name": "CardVault",
+ "short_name": "CardVault",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
