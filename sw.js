@@ -1,6 +1,6 @@
 // Offline-Cache für die iPhone-/Web-Version. Version hochzählen, wenn index.html sich ändert.
-const P = 'goat-', V = P + '2.8';  // P: eigener Präfix je App, damit Apps auf derselben Adresse sich nicht gegenseitig löschen
-const CORE = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const P = 'goat-', V = P + '2.9';  // P: eigener Präfix je App, damit Apps auf derselben Adresse sich nicht gegenseitig löschen
+const CORE = ['./', 'index.html', 'scan.js', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(P) && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // shortcut: Kartenbilder werden erst beim ersten Anzeigen gespeichert, nicht alle 45 MB vorab
