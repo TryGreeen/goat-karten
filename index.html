@@ -7,15 +7,15 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif}
 [hidden]{display:none!important}
 header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
-nav{display:flex;gap:4px;padding:6px 12px 0;align-items:center;flex-wrap:wrap}
+nav{display:flex;gap:4px;padding:6px 12px 0;align-items:center}
 .tab{background:none;color:var(--mut);border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 10px;font-weight:600}
 .tab[aria-selected=true]{color:var(--fg);border-color:var(--ac)}
 #fmt{margin-left:auto}#fmt,#lang{padding:5px 6px;font-size:13px}
 .fm{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:#333944;color:var(--fg);margin-right:6px}
 #active{min-width:0;max-width:100%;background:var(--card);color:var(--fg);border:1px solid #333944;font-size:13px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px}
+.bar{display:flex;gap:8px;padding:10px 12px}.bar>div{display:flex;gap:8px;min-width:0}.bar>div:first-child{flex:1}
 input,select{background:var(--card);color:var(--fg);border:1px solid #333944;border-radius:6px;padding:7px 10px;font:inherit;min-width:0}
-.bar input{flex:1;min-width:150px}#count{color:var(--mut);font-size:13px}
+.bar input{flex:1;min-width:0}#info{padding:8px 12px 0}#count{color:var(--mut);font-size:13px}#else{margin:6px 0 0;white-space:pre-line;font-size:14px}
 button{background:var(--ac);color:#000;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
 button[disabled]{opacity:.35;cursor:default}
 .ghost{background:var(--card);color:var(--fg);border:1px solid #333944}
@@ -65,7 +65,11 @@ h3{margin:18px 0 4px;font-size:14px;color:var(--mut);text-transform:uppercase;le
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 body.picking #toast{bottom:76px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000e;color:#fff;padding:9px 14px;border-radius:8px;font-size:14px;z-index:5;max-width:calc(100vw - 32px)}
-@media(max-width:600px){#grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;padding:8px}.bar{padding:8px}
+@media(max-width:900px){.bar{flex-direction:column;gap:6px}.bar>div{gap:6px}#active{max-width:48%}.bar select{flex:1 1 0;width:0;text-overflow:ellipsis}}
+@media(max-width:600px){#grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;padding:8px}
+/* Handy: Reiter, Format und Sprache in einer Reihe; darunter Suche und Filter in je einer Reihe */
+nav{padding:4px 8px 0}.tab{padding:10px 5px;font-size:13px}#fmt,#lang{appearance:none;padding:6px 5px;font-size:12px;text-align:center;text-align-last:center}
+.bar{padding:6px 8px}.bar select{padding:7px 4px;font-size:13px}#info{padding:6px 8px 0}
 dialog{padding:14px}dialog .w{flex-direction:column;align-items:center;gap:10px}dialog img{width:auto;max-width:100%;max-height:45vh;max-height:45dvh}
 dialog .w>div{min-width:0;width:100%}dialog h2{font-size:17px}}
 textarea{background:var(--card);color:var(--fg);border:1px solid #333944;border-radius:6px;padding:7px 10px;font:inherit;width:100%;margin-top:8px}
@@ -87,13 +91,13 @@ textarea{background:var(--card);color:var(--fg);border:1px solid #333944;border-
 <select id="fmt" aria-label="Format"></select>
 <select id="lang" aria-label="Sprache / Language"><option value="de">DE</option><option value="en">EN</option></select></nav>
 <div class="bar" id="filters">
-<button id="active" class="ghost" hidden></button>
-<input id="q" type="search">
-<select id="g"></select>
+<div><button id="active" class="ghost" hidden></button>
+<input id="q" type="search"></div>
+<div><select id="g"></select>
 <select id="b"></select>
-<select id="sort" aria-label="Sortierung"></select>
-<span id="count"></span></div>
+<select id="sort" aria-label="Sortierung"></select></div></div>
 </header>
+<div id="info"><span id="count"></span><p id="else" role="status"></p></div>
 <main id="grid"></main>
 <section id="decks" hidden></section>
 <section id="duel" hidden></section>
@@ -136,7 +140,7 @@ const MAIN_MIN=40,MAIN_MAX=60,EXTRA_MAX=15,SIDE_MAX=15;
 
 // Sprache
 const TX={
-de:{NT:'NICHT LEGAL',from:d=>'ab '+d,ntF:'Nicht legal (Japan, Token, Skill …)',isNT:n=>n+' ist im TCG nicht (oder noch nicht) spielbar.',duel:'Duell',allShow:'Alle Karten',missN:(m,o)=>'fehlt '+m+'× (du hast '+o+')',haveOk:'✓ in deiner Sammlung',collMiss:(h,a,m)=>'Sammlung: '+h+' von '+a+' Karten vorhanden – '+m+' fehlen.',collOk:'✓ Du besitzt alle Karten für dieses Deck.',missList:'Fehlende Karten',copy:'Kopieren',copied:'Kopiert',coll:'Sammlung',fOwn:'Besitze ich',fMiss:'Fehlt mir',inColl:'In deiner Sammlung',collSum:(k,n)=>'Sammlung: '+k+(k===1?' Karte, ':' Karten, ')+n+(n===1?' Exemplar':' Exemplare'),noDeckChip:'Deck: keins – antippen',noDeckFmt:f=>'Noch kein '+f+'-Deck.',autoDeck:n=>'Neues Deck „'+n+'“ angelegt',offQ:'Alles offline nutzen?',offTxt:'Lädt alle Kartenbilder (ca. 300 MB) einmal herunter. Danach läuft die App komplett ohne Internet. Am besten im WLAN.',offYes:'⬇ Alle Bilder offline speichern',offN:(a,b)=>'⬇ '+a+' / '+b+' Bilder gespeichert …',offDone:'✓ Alle Bilder offline gespeichert',offFail:n=>n+' Bilder fehlen noch – später erneut tippen',activeQ:'Aktives Deck wählen',nowActive:n=>'Aktiv: '+n,editDeck:'✎ Aktives Deck bearbeiten',S:{name:'Sortierung: Name A–Z',nameZ:'Name Z–A',kind:'Kartenart',lvlD:'Stufe hoch → niedrig',lvlA:'Stufe niedrig → hoch',attr:'Attribut',race:'Monstertyp',use:'Meistgespielt'},wherePart:(n,d)=>'„'+n+'“ in „'+d+'“ – wohin?',pMain:'Main Deck',pExtra:'Extra Deck',pSide:'Side Deck',xOnly:'passt nicht',sFull:k=>'Side Deck ist voll ('+k+')',sBig:k=>'Side Deck: '+k+' Karten, höchstens 15.',whichDeck:n=>'„'+n+'“ in welches Deck?',notIn:(n,f)=>n+' gibt es im '+f+'-Format nicht.',forbD:n=>n+' ist verboten.',tooBig:k=>'Main Deck: '+k+' Karten, höchstens 60.',xBig:k=>'Extra Deck: '+k+' Karten, höchstens 15.',notLegal:'⚠ nicht legal',isLegal:'✓ legal',
+de:{elOnly:(n,f)=>n+': nur in '+f,elAnd:' und ',elMore:n=>'… und '+n+' weitere in anderen Formaten',NT:'NICHT LEGAL',from:d=>'ab '+d,ntF:'Nicht legal (Japan, Token, Skill …)',isNT:n=>n+' ist im TCG nicht (oder noch nicht) spielbar.',duel:'Duell',allShow:'Alle Karten',missN:(m,o)=>'fehlt '+m+'× (du hast '+o+')',haveOk:'✓ in deiner Sammlung',collMiss:(h,a,m)=>'Sammlung: '+h+' von '+a+' Karten vorhanden – '+m+' fehlen.',collOk:'✓ Du besitzt alle Karten für dieses Deck.',missList:'Fehlende Karten',copy:'Kopieren',copied:'Kopiert',coll:'Sammlung',fOwn:'Besitze ich',fMiss:'Fehlt mir',inColl:'In deiner Sammlung',collSum:(k,n)=>'Sammlung: '+k+(k===1?' Karte, ':' Karten, ')+n+(n===1?' Exemplar':' Exemplare'),noDeckChip:'Deck: keins – antippen',noDeckFmt:f=>'Noch kein '+f+'-Deck.',autoDeck:n=>'Neues Deck „'+n+'“ angelegt',offQ:'Alles offline nutzen?',offTxt:'Lädt alle Kartenbilder (ca. 300 MB) einmal herunter. Danach läuft die App komplett ohne Internet. Am besten im WLAN.',offYes:'⬇ Alle Bilder offline speichern',offN:(a,b)=>'⬇ '+a+' / '+b+' Bilder gespeichert …',offDone:'✓ Alle Bilder offline gespeichert',offFail:n=>n+' Bilder fehlen noch – später erneut tippen',activeQ:'Aktives Deck wählen',nowActive:n=>'Aktiv: '+n,editDeck:'✎ Aktives Deck bearbeiten',S:{name:'Name A–Z',nameZ:'Name Z–A',kind:'Kartenart',lvlD:'Stufe hoch → niedrig',lvlA:'Stufe niedrig → hoch',attr:'Attribut',race:'Monstertyp',use:'Meistgespielt'},wherePart:(n,d)=>'„'+n+'“ in „'+d+'“ – wohin?',pMain:'Main Deck',pExtra:'Extra Deck',pSide:'Side Deck',xOnly:'passt nicht',sFull:k=>'Side Deck ist voll ('+k+')',sBig:k=>'Side Deck: '+k+' Karten, höchstens 15.',whichDeck:n=>'„'+n+'“ in welches Deck?',notIn:(n,f)=>n+' gibt es im '+f+'-Format nicht.',forbD:n=>n+' ist verboten.',tooBig:k=>'Main Deck: '+k+' Karten, höchstens 60.',xBig:k=>'Extra Deck: '+k+' Karten, höchstens 15.',notLegal:'⚠ nicht legal',isLegal:'✓ legal',
  hand:'🎴 Testhand',newHand:'Neue Hand',draw:'+1 ziehen',odds:'Chance auf mind. 1 Exemplar auf der Starthand',first:'5 Karten',second:'6 Karten',needCards:'Für die Testhand braucht das Main Deck mindestens 6 Karten.',
  exp:'📤 YDK exportieren',imp:'📥 YDK importieren',impFile:'YDK-Datei wählen',impPaste:'… oder YDK-Text hier einfügen',impGo:'Importieren',impDone:(k,u)=>k+' Karten importiert'+(u?', '+u+' unbekannt':''),impNone:'Keine Karten gefunden',expDone:n=>'Gespeichert in Downloads: '+n,
  statT:'Statistik',attr:'Attribute',lvl:'Stufen',types:'Typen',tuners:'Empfänger',fus:'Fusion',syn:'Synchro',
@@ -156,7 +160,7 @@ cards:'Karten',decks:'Decks',search:'Karte suchen…',allTypes:'Alle Typen',allC
   chaosFor:(a,n)=>AN(a)+'-Monster für '+n,burn:n=>'macht Schaden wie '+n,flip:n=>'Flip-Effekt wie '+n,same:n=>'gleicher Typ wie '+n,
   used:p=>'in '+p+' % aller Top-Turnierdecks',filler:'füllt das Deck auf',xyzR:r=>'Xyz Rang '+r+': genug Monster dieser Stufe',linkG:'Link mit allgemeinem Material',metaX:lv=>'Metamorphose-Ziel für Stufe '+lv,syn:'Synchro – das Deck hat einen Empfänger',fus:s=>'Fusion aus '+s,
   warnType:(t,k)=>'⚠ braucht mehr '+t+'-Monster (nur '+k+')',warnChaos:'⚠ braucht je 4 LICHT- und FINSTERNIS-Monster',warnAttr:(a,k)=>'⚠ braucht mehr '+AN(a)+'-Monster (nur '+k+')'}},
-en:{NT:'NOT LEGAL',from:d=>'from '+d,ntF:'Not legal (Japan, token, skill …)',isNT:n=>n+' is not (or not yet) playable in the TCG.',duel:'Duel',allShow:'All cards',missN:(m,o)=>'missing '+m+'× (you have '+o+')',haveOk:'✓ in your collection',collMiss:(h,a,m)=>'Collection: '+h+' of '+a+' cards owned – '+m+' missing.',collOk:'✓ You own every card for this deck.',missList:'Missing cards',copy:'Copy',copied:'Copied',coll:'Collection',fOwn:'I own',fMiss:'Missing',inColl:'In your collection',collSum:(k,n)=>'Collection: '+k+(k===1?' card, ':' cards, ')+n+(n===1?' copy':' copies'),noDeckChip:'Deck: none – tap',noDeckFmt:f=>'No '+f+' deck yet.',autoDeck:n=>'New deck "'+n+'" created',offQ:'Use everything offline?',offTxt:'Downloads all card images (about 300 MB) once. After that the app works without internet. Wi-Fi recommended.',offYes:'⬇ Save all images offline',offN:(a,b)=>'⬇ '+a+' / '+b+' images saved …',offDone:'✓ All images saved offline',offFail:n=>n+' images still missing – tap again later',activeQ:'Choose active deck',nowActive:n=>'Active: '+n,editDeck:'✎ Edit active deck',S:{name:'Sort: Name A–Z',nameZ:'Name Z–A',kind:'Card kind',lvlD:'Level high → low',lvlA:'Level low → high',attr:'Attribute',race:'Monster type',use:'Most played'},wherePart:(n,d)=>'Add "'+n+'" to "'+d+'" – where?',pMain:'Main Deck',pExtra:'Extra Deck',pSide:'Side Deck',xOnly:'does not fit',sFull:k=>'Side Deck is full ('+k+')',sBig:k=>'Side Deck: '+k+' cards, 15 at most.',whichDeck:n=>'Add "'+n+'" to which deck?',notIn:(n,f)=>n+' is not in the '+f+' card pool.',forbD:n=>n+' is forbidden.',tooBig:k=>'Main Deck: '+k+' cards, 60 at most.',xBig:k=>'Extra Deck: '+k+' cards, 15 at most.',notLegal:'⚠ not legal',isLegal:'✓ legal',
+en:{elOnly:(n,f)=>n+': only in '+f,elAnd:' and ',elMore:n=>'… and '+n+' more in other formats',NT:'NOT LEGAL',from:d=>'from '+d,ntF:'Not legal (Japan, token, skill …)',isNT:n=>n+' is not (or not yet) playable in the TCG.',duel:'Duel',allShow:'All cards',missN:(m,o)=>'missing '+m+'× (you have '+o+')',haveOk:'✓ in your collection',collMiss:(h,a,m)=>'Collection: '+h+' of '+a+' cards owned – '+m+' missing.',collOk:'✓ You own every card for this deck.',missList:'Missing cards',copy:'Copy',copied:'Copied',coll:'Collection',fOwn:'I own',fMiss:'Missing',inColl:'In your collection',collSum:(k,n)=>'Collection: '+k+(k===1?' card, ':' cards, ')+n+(n===1?' copy':' copies'),noDeckChip:'Deck: none – tap',noDeckFmt:f=>'No '+f+' deck yet.',autoDeck:n=>'New deck "'+n+'" created',offQ:'Use everything offline?',offTxt:'Downloads all card images (about 300 MB) once. After that the app works without internet. Wi-Fi recommended.',offYes:'⬇ Save all images offline',offN:(a,b)=>'⬇ '+a+' / '+b+' images saved …',offDone:'✓ All images saved offline',offFail:n=>n+' images still missing – tap again later',activeQ:'Choose active deck',nowActive:n=>'Active: '+n,editDeck:'✎ Edit active deck',S:{name:'Name A–Z',nameZ:'Name Z–A',kind:'Card kind',lvlD:'Level high → low',lvlA:'Level low → high',attr:'Attribute',race:'Monster type',use:'Most played'},wherePart:(n,d)=>'Add "'+n+'" to "'+d+'" – where?',pMain:'Main Deck',pExtra:'Extra Deck',pSide:'Side Deck',xOnly:'does not fit',sFull:k=>'Side Deck is full ('+k+')',sBig:k=>'Side Deck: '+k+' cards, 15 at most.',whichDeck:n=>'Add "'+n+'" to which deck?',notIn:(n,f)=>n+' is not in the '+f+' card pool.',forbD:n=>n+' is forbidden.',tooBig:k=>'Main Deck: '+k+' cards, 60 at most.',xBig:k=>'Extra Deck: '+k+' cards, 15 at most.',notLegal:'⚠ not legal',isLegal:'✓ legal',
  hand:'🎴 Test hand',newHand:'New hand',draw:'+1 draw',odds:'Chance to open at least 1 copy',first:'5 cards',second:'6 cards',needCards:'The Main Deck needs at least 6 cards for a test hand.',
  exp:'📤 Export YDK',imp:'📥 Import YDK',impFile:'Choose YDK file',impPaste:'… or paste YDK text here',impGo:'Import',impDone:(k,u)=>k+' cards imported'+(u?', '+u+' unknown':''),impNone:'No cards found',expDone:n=>'Saved to Downloads: '+n,
  statT:'Statistics',attr:'Attributes',lvl:'Levels',types:'Types',tuners:'Tuners',fus:'Fusion',syn:'Synchro',
@@ -229,9 +233,15 @@ function paint(c){const t=tiles[c.i],a=t.querySelector('.add');
   else if(view==='coll'){const o=own(c);t.querySelector('.n').textContent=o?o+'×':'';a.textContent='+';a.disabled=o>=99;t.classList.toggle('own',!!o);t.classList.remove('sel')}
   else{const n=have(c),sd=sideN(deck(),c);t.querySelector('.n').textContent=(n?n+'×':'')+(sd?(n?' ':'')+'S'+sd:'');a.textContent='+';a.disabled=lim(c)===0||(fdecks().length<2&&n+sd>=lim(c));t.classList.remove('sel')}
   if(d.open&&cur===c)dlg()}
+// Hinweis auf Karten, die es nur in anderen Formaten gibt: wenn hier kein Name passt oder der gesuchte Name genau so einer Karte gehört
+function elsewhere(s,z){const e=$('else'),full=c=>c.z.split('|').includes(z),out=C.filter(c=>c.b===undefined),zb=bi(z),sc=c=>Math.max(...c.z.split('|').map(x=>dice(zb,bi(x))));let m=[];
+  if(z.length>2){const hit=C.some(c=>c.b!==undefined&&c.z.includes(z));m=out.filter(hit?full:c=>c.z.includes(z));if(!hit&&!m.length){const fz=fuzzy(s),best=Math.max(0,...C.filter(c=>c.b!==undefined&&fz(c)).map(sc));m=out.filter(c=>fz(c)&&sc(c)>best)}}// nur, was besser passt als die Treffer hier
+  m=m.map(c=>[sc(c),c]).sort((a,c)=>c[0]-a[0]).map(x=>x[1]);
+  e.textContent=m.slice(0,3).map(c=>T('elOnly')(N(c),Object.keys(FM).filter(f=>c.F[f]!==undefined).map(f=>FM[f].name).join(T('elAnd')))).concat(m.length>3?T('elMore')(m.length-3):[]).join('\n');
+  e.hidden=!m.length}
 // Suche findet deutsche und englische Namen
 function filter(){const s=q.value.toLowerCase().trim(),z=nz(s),fz=z.length>3&&!C.some(c=>c.b!==undefined&&c.z.includes(z))?fuzzy(s):()=>false;let n=0;let all=0;C.forEach((c,i)=>{if(c.b===undefined){tiles[i].hidden=true;return}all++;const ok=(!s||z&&c.z.includes(z)||fz(c)||X(c).toLowerCase().includes(s))&&(!g.value||c.g===g.value)&&
-  (!b.value||(b.value==='ban'?c.b&&!isNT(c.b):b.value==='nt'?isNT(c.b):b.value==='free'?!c.b:b.value==='deck'?have(c)||sideN(deck(),c):b.value==='own'?own(c):b.value==='miss'?!own(c):c.b===b.value));tiles[i].hidden=!ok;n+=ok?1:0});cnt.textContent=cntTxt=T('count')(n,all);collInfo()}
+  (!b.value||(b.value==='ban'?c.b&&!isNT(c.b):b.value==='nt'?isNT(c.b):b.value==='free'?!c.b:b.value==='deck'?have(c)||sideN(deck(),c):b.value==='own'?own(c):b.value==='miss'?!own(c):c.b===b.value));tiles[i].hidden=!ok;n+=ok?1:0});cnt.textContent=cntTxt=T('count')(n,all);collInfo();elsewhere(s,z)}
 q.oninput=g.onchange=b.onchange=filter;
 // Sortierung: Kacheln in neuer Reihenfolge ins Raster hängen; Gleichstand immer nach Name
 const GO=['Monster – Normal','Monster – Effekt','Monster – Ritual',...XG,'Zauber','Falle','Token','Skill'].filter(t=>C.some(c=>c.g===t)),isM=c=>c.g.startsWith('Monster');
@@ -274,7 +284,7 @@ let view='cards',editing=false;
 function header(){const x=deck();document.body.classList.toggle('has-deck',!!x);const a=$('active');a.hidden=!!pick||view==='coll';
   a.textContent=x?T('deckChip')(x.name,sum(x,false),MAIN_MIN):T('noDeckChip');}
 function show(v){const was=view;view=v;$('tColl').setAttribute('aria-selected',v==='coll');document.body.classList.toggle('coll',v==='coll');$('tCards').setAttribute('aria-selected',v==='cards');$('tDecks').setAttribute('aria-selected',v==='decks');$('tDuel').setAttribute('aria-selected',v==='duel');
-  const g2=v==='cards'||v==='coll';grid.hidden=$('filters').hidden=!g2;if(g2&&(was==='coll')!==(v==='coll'))C.forEach(paint);header();decksEl.hidden=v!=='decks';$('duel').hidden=v!=='duel';if(v==='decks')renderDecks();if(v==='duel')renderDuel();else $('roll').hidden=true;keepOn();if(g2)filter();scrollTo(0,0)}
+  const g2=v==='cards'||v==='coll';grid.hidden=$('filters').hidden=$('info').hidden=!g2;if(g2&&(was==='coll')!==(v==='coll'))C.forEach(paint);header();decksEl.hidden=v!=='decks';$('duel').hidden=v!=='duel';if(v==='decks')renderDecks();if(v==='duel')renderDuel();else $('roll').hidden=true;keepOn();if(g2)filter();scrollTo(0,0)}
 $('tCards').onclick=()=>show('cards');$('tColl').onclick=()=>{endPick();show('coll')};$('tDecks').onclick=()=>{endPick();editing=false;show('decks')};
 $('active').onclick=deckMenu;
 function deckMenu(){const go=y=>{M.close();if(fmtOf(y)!==FMT)switchFmt(fmtOf(y));S.active=y.id;save();b.value='deck';C.forEach(paint);header();filter();toast(T('nowActive')(y.name))};
@@ -318,7 +328,7 @@ function renderDecks(){decksEl.textContent='';const x=deck();
   const P=problems(x,FMT);P.forEach(t=>decksEl.append(el('p',{className:'msg warn'},t)));
   if(!P.length)decksEl.append(el('p',{className:'msg ok'},T('legal')(FM[FMT].name)));
   const sids=Object.keys(x.side||{}).map(id=>byId[id]).filter(Boolean).sort(srt);
-  const ds=el('select',{ariaLabel:T('S').name,onchange:()=>{DSORT=ds.value;localStorage.setItem(K+'DSort',DSORT);renderDecks()}});
+  const ds=el('select',{ariaLabel:$('sort').ariaLabel,onchange:()=>{DSORT=ds.value;localStorage.setItem(K+'DSort',DSORT);renderDecks()}});
   Object.keys(SORTS).forEach(k=>ds.add(new Option(T('S')[k],k)));ds.value=DSORT;decksEl.append(el('div',{className:'actions',style:'margin:8px 0 0'},ds));
   [...GRP.map(([t,f])=>[t,ids.filter(f),x.cards]),['Side Deck',sids,x.side||{},'side']].forEach(([t,list,P,part])=>{if(!list.length)return;
     decksEl.append(el('h3',{},T('G')[t]+' ('+list.reduce((s,c)=>s+P[c.id],0)+')'));
