@@ -22,7 +22,7 @@ button[disabled]{opacity:.35;cursor:default}
 .danger{background:none;color:var(--bad);border:1px solid var(--bad)}
 button:focus-visible,input:focus-visible,select:focus-visible,figure:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding:12px}
-figure{margin:0;cursor:pointer;min-width:0}#grid>figure{content-visibility:auto;contain-intrinsic-size:auto 190px}/* nur sichtbare Kacheln berechnen */
+figure{margin:0;cursor:pointer;min-width:0}/* kein content-visibility auf den Kacheln: friert die Android-WebView beim Reiterwechsel ein (4 GB RAM, v1.0) */
 .pic{position:relative}
 .pic img{width:100%;aspect-ratio:268/391;border-radius:5px;display:block;background:var(--card)}
 figcaption{font-size:12px;margin-top:4px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -338,7 +338,7 @@ function renderDecks(){decksEl.textContent='';const x=deck();
     return decksEl.append(ul)}
   const main=sum(x,false),extra=sum(x,true);
   const name=el('input',{value:x.name,ariaLabel:T('deckName'),maxLength:40});name.onchange=()=>{x.name=name.value.trim()||x.name;name.value=x.name;save();header()};
-  decksEl.append(el('div',{className:'head'},el('button',{className:'ghost',onclick:()=>{editing=false;renderDecks()}},T('back')),name),el('div',{className:'actions',style:'margin-top:0'},el('button',{onclick:()=>scOpen(x)},T('scDk'))));
+  decksEl.append(el('div',{className:'head'},el('button',{className:'ghost',onclick:()=>{editing=false;renderDecks()}},T('back')),name),el('div',{className:'actions',style:'margin-top:10px'},el('button',{onclick:()=>scOpen(x)},T('scDk'))));
   const srt=(a,c)=>SORTS[DSORT](a,c)||N(a).localeCompare(N(c)),ids=Object.keys(x.cards).map(id=>byId[id]).filter(Boolean).sort(srt);
   const st=el('div',{className:'stats'});
   st.append(el('span',{},T('main')+' ',el('b',{},main+''),' / '+MAIN_MIN+'–'+MAIN_MAX),el('span',{},T('extra')+' ',el('b',{},extra+''),' / '+EXTRA_MAX),el('span',{},'Side ',el('b',{},sumSide(x)+''),' / '+SIDE_MAX));
